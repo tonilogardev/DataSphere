@@ -6,13 +6,13 @@ export class AuthController {
 
   register = async (req: Request, res: Response) => {
     try {
-      const { email, password } = req.body;
+      const { username, password } = req.body;
       
-      if (!email || !password) {
+      if (!username || !password) {
         return res.status(400).json({ error: 'Faltan campos obligatorios' });
       }
 
-      const user = await this.authService.register(email, password);
+      const user = await this.authService.register(username, password);
       res.status(201).json({ message: 'Usuario registrado con éxito', user });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
@@ -21,13 +21,13 @@ export class AuthController {
 
   login = async (req: Request, res: Response) => {
     try {
-      const { email, password } = req.body;
+      const { username, password } = req.body;
 
-      if (!email || !password) {
+      if (!username || !password) {
         return res.status(400).json({ error: 'Faltan campos obligatorios' });
       }
 
-      const result = await this.authService.login(email, password);
+      const result = await this.authService.login(username, password);
       res.status(200).json(result);
     } catch (error: any) {
       res.status(401).json({ error: error.message });

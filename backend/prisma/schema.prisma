@@ -17,7 +17,7 @@ model Role {
 
 model User {
   id            String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  email         String     @unique @db.VarChar(255)
+  username      String     @unique @db.VarChar(255)
   password_hash String     @db.VarChar(255)
   created_at    DateTime?  @default(now()) @db.Timestamptz(6)
   UserRoles     UserRole[]
