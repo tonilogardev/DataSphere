@@ -1,10 +1,17 @@
-FROM node:18-alpine AS base
+# Etapa 1: Build
+FROM node:18-alpine AS builder
 WORKDIR /app
-
 COPY package*.json ./
 RUN npm install
-
 COPY . .
+RUN npm run build
 
-EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host"]
+# Etapa 2: Producción con Nginx
+FROM nginx:alpine
+# Copiar configuración personalizada para SPA
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copiar archivos compilados
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
