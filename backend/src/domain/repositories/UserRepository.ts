@@ -3,7 +3,7 @@ import { PrismaClient, User, Role } from '@prisma/client';
 const prisma = new PrismaClient();
 
 export class UserRepository {
-  async findByEmail(email: string): Promise<User | null> {
+  async findByEmail(email: string) {
     return prisma.user.findUnique({
       where: { email },
       include: {
@@ -16,7 +16,7 @@ export class UserRepository {
     });
   }
 
-  async create(email: string, passwordHash: string): Promise<User> {
+  async create(email: string, passwordHash: string) {
     // Buscar el rol READ_ONLY por defecto
     const defaultRole = await prisma.role.findUnique({
       where: { name: 'READ_ONLY' },
