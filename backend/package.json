@@ -9,6 +9,9 @@
     "start": "node dist/server.js",
     "test": "jest"
   },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
