@@ -43,3 +43,4 @@ Plataforma full-stack para la gestión de activos físicos y el cálculo de su e
 
 - Iniciar el desarrollo del servidor en [backend/](./backend/).
 - Iniciar el desarrollo del cliente en [frontend/](./frontend/).
+- Configurar orquestación en [000_documentation/000_docker_compose.md](./000_documentation/000_docker_compose.md).
