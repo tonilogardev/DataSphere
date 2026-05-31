@@ -31,7 +31,7 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: ./001_frontend_wellcome
       dockerfile: Dockerfile
     container_name: datasphere_frontend
     ports:
@@ -39,7 +39,7 @@ services:
     environment:
       VITE_API_URL: http://localhost:3000
     volumes:
-      - ./frontend:/app
+      - ./001_frontend_wellcome:/app
       - /app/node_modules
     depends_on:
       - backend

@@ -23,7 +23,7 @@ Plataforma full-stack para la gestión de activos físicos y el cálculo de su e
 - Revisa el esquema SQL en [db/init.sql](./db/init.sql).
 - Modifica los contenedores en [docker-compose.yml](./docker-compose.yml).
 - Desarrolla la API REST en [backend/](./backend/).
-- Desarrolla la SPA en [frontend/](./frontend/).
+- Desarrolla la SPA en [001_frontend_wellcome/](./001_frontend_wellcome/).
 - Lee las reglas de programación en [.project_rules/01_global_rules.md](./.project_rules/01_global_rules.md).
 
 [←Index](#index)
@@ -42,5 +42,6 @@ Plataforma full-stack para la gestión de activos físicos y el cálculo de su e
 ## 4 Next steps
 
 - Iniciar el desarrollo del servidor en [backend/](./backend/).
-- Iniciar el desarrollo del cliente en [frontend/](./frontend/).
+- Iniciar el desarrollo del cliente en [001_frontend_wellcome/](./001_frontend_wellcome/).
 - Configurar orquestación en [000_documentation/000_docker_compose.md](./000_documentation/000_docker_compose.md).
+

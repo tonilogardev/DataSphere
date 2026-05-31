@@ -26,7 +26,7 @@
 
 ## 3 Configuración de Frontend
 
-- Prepara el servicio de Svelte mapeando la carpeta [frontend/](../frontend/).
+- Prepara el servicio de Svelte mapeando la carpeta [001_frontend_wellcome/](../001_frontend_wellcome/).
 - Configura el puerto expuesto para el servidor Vite.
 
 [←Index](#index)
