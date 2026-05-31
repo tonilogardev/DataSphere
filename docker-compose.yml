@@ -15,7 +15,7 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: ./002_backend
       dockerfile: Dockerfile
     container_name: datasphere_backend
     ports:
@@ -24,7 +24,7 @@ services:
       DATABASE_URL: postgresql://postgres:password123@db:5432/datasphere
       JWT_SECRET: supersecret_for_dev
     volumes:
-      - ./backend:/app
+      - ./002_backend:/app
       - /app/node_modules
     depends_on:
       - db
