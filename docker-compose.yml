@@ -21,7 +21,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: postgres://postgres:password123@db:5432/datasphere
+      DATABASE_URL: postgresql://postgres:password123@db:5432/datasphere
+      JWT_SECRET: supersecret_for_dev
     volumes:
       - ./backend:/app
       - /app/node_modules
