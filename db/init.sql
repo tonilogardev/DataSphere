@@ -23,7 +23,7 @@ CREATE TABLE UserRoles (
 );
 
 -- Insertar roles base
-INSERT INTO Roles (name) VALUES ('Admin'), ('RiskAnalyst'), ('User');
+INSERT INTO Roles (name) VALUES ('READ_ONLY'), ('READ_WRITE');
 
 -- 2. Dominio (Activos y Riesgos)
 CREATE TABLE Categories (
