@@ -2,6 +2,7 @@
 -- Base de Datos para DataSphere
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- 1. Seguridad
 CREATE TABLE Roles (
@@ -24,6 +25,16 @@ CREATE TABLE UserRoles (
 
 -- Insertar roles base
 INSERT INTO Roles (name) VALUES ('READ_ONLY'), ('READ_WRITE');
+
+-- Insertar usuarios base con cifrado nativo de PostgreSQL compatible con bcrypt
+INSERT INTO Users (id, email, password_hash) VALUES 
+('11111111-1111-1111-1111-111111111111', 'admin@datasphere.com', crypt('admin123', gen_salt('bf', 10))),
+('22222222-2222-2222-2222-222222222222', 'user@datasphere.com', crypt('user123', gen_salt('bf', 10)));
+
+-- Vincular usuarios con sus roles
+INSERT INTO UserRoles (user_id, role_id) VALUES 
+('11111111-1111-1111-1111-111111111111', (SELECT id FROM Roles WHERE name = 'READ_WRITE')),
+('22222222-2222-2222-2222-222222222222', (SELECT id FROM Roles WHERE name = 'READ_ONLY'));
 
 -- 2. Dominio (Activos y Riesgos)
 CREATE TABLE Categories (
