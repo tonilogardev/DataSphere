@@ -1,4 +1,5 @@
-FROM node:18-alpine AS base
+FROM node:18-slim AS base
+RUN apt-get update -y && apt-get install -y openssl
 WORKDIR /app
 
 COPY package*.json ./
