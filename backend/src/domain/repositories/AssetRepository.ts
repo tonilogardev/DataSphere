@@ -17,7 +17,7 @@ export class AssetRepository {
     });
   }
 
-  async findById(id: string) {
+  async findById(id: number) {
     return prisma.asset.findUnique({
       where: { id },
       include: {
@@ -32,20 +32,20 @@ export class AssetRepository {
     });
   }
 
-  async create(data: { latitude: number; longitude: number; category_id: number; base_value: number }) {
+  async create(data: { name: string; latitude: number; longitude: number; category_id: number; base_value: number }) {
     return prisma.asset.create({
       data,
     });
   }
 
-  async update(id: string, data: Partial<{ latitude: number; longitude: number; category_id: number; base_value: number }>) {
+  async update(id: number, data: Partial<{ name: string; latitude: number; longitude: number; category_id: number; base_value: number }>) {
     return prisma.asset.update({
       where: { id },
       data,
     });
   }
 
-  async delete(id: string) {
+  async delete(id: number) {
     return prisma.asset.delete({
       where: { id },
     });

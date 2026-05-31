@@ -15,7 +15,8 @@ export class AssetController {
 
   getById = async (req: Request, res: Response) => {
     try {
-      const id = req.params.id as string;
+      const id = parseInt(req.params.id as string, 10);
+      if (isNaN(id)) return res.status(400).json({ error: 'ID inválido' });
       const asset = await this.assetRepository.findById(id);
       if (!asset) return res.status(404).json({ error: 'Activo no encontrado' });
       res.status(200).json(asset);
@@ -26,8 +27,8 @@ export class AssetController {
 
   create = async (req: Request, res: Response) => {
     try {
-      const { latitude, longitude, category_id, base_value } = req.body;
-      const newAsset = await this.assetRepository.create({ latitude, longitude, category_id, base_value });
+      const { name, latitude, longitude, category_id, base_value } = req.body;
+      const newAsset = await this.assetRepository.create({ name, latitude, longitude, category_id, base_value });
       res.status(201).json(newAsset);
     } catch (error: any) {
       res.status(400).json({ error: error.message });
@@ -36,7 +37,8 @@ export class AssetController {
 
   update = async (req: Request, res: Response) => {
     try {
-      const id = req.params.id as string;
+      const id = parseInt(req.params.id as string, 10);
+      if (isNaN(id)) return res.status(400).json({ error: 'ID inválido' });
       const updatedAsset = await this.assetRepository.update(id, req.body);
       res.status(200).json(updatedAsset);
     } catch (error: any) {
@@ -46,7 +48,8 @@ export class AssetController {
 
   delete = async (req: Request, res: Response) => {
     try {
-      const id = req.params.id as string;
+      const id = parseInt(req.params.id as string, 10);
+      if (isNaN(id)) return res.status(400).json({ error: 'ID inválido' });
       await this.assetRepository.delete(id);
       res.status(204).send();
     } catch (error: any) {

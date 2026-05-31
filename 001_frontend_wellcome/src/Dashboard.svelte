@@ -10,6 +10,15 @@
   let loading = true;
   let error = '';
 
+  // Estados del Formulario Modal
+  let showAddForm = false;
+  let newName = '';
+  let newLat = 40.4168;
+  let newLng = -3.7038;
+  let newCat = 1;
+  let newValue = 0;
+  let formError = '';
+
   onMount(async () => {
     await fetchAssets();
   });
@@ -19,14 +28,12 @@
     if (!token) return;
 
     try {
-      // 1. Fetch de la lista de activos
       const res = await fetch('/api/assets', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Error al cargar activos (401)');
       assets = await res.json();
 
-      // 2. Fetch de la agregación de exposición
       const resTotal = await fetch('/api/assets/total-exposure', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -38,6 +45,48 @@
       error = e.message;
     } finally {
       loading = false;
+    }
+  }
+
+  async function createAsset() {
+    formError = '';
+    const token = localStorage.getItem('token');
+    try {
+      const res = await fetch('/api/assets', {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: newName,
+          latitude: newLat,
+          longitude: newLng,
+          category_id: newCat,
+          base_value: newValue
+        })
+      });
+
+      if (!res.ok) throw new Error('No tienes permisos o datos inválidos');
+      
+      showAddForm = false;
+      await fetchAssets(); // Recargar datos
+    } catch (e: any) {
+      formError = e.message;
+    }
+  }
+
+  async function deleteAsset(id: number) {
+    const token = localStorage.getItem('token');
+    try {
+      const res = await fetch(`/api/assets/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Error al borrar. No tienes permisos.');
+      await fetchAssets(); // Recargar datos
+    } catch (e: any) {
+      alert(e.message);
     }
   }
 
@@ -67,6 +116,12 @@
           <span>Exposición Total</span>
           <strong>{totalExposure.toLocaleString()} €</strong>
         </div>
+        
+        {#if userRoles.includes('READ_WRITE')}
+          <button class="add-btn" on:click={() => showAddForm = true}>
+            + Añadir Activo
+          </button>
+        {/if}
       </div>
 
       <div class="assets-list">
@@ -79,8 +134,14 @@
         {:else}
           {#each assets as asset}
             <div class="asset-card">
-              <div class="asset-category">{asset.Category?.name}</div>
-              <div class="asset-value">Base: {asset.base_value.toLocaleString()} €</div>
+              <div class="card-header">
+                <div class="asset-category">{asset.name} <small style="color:#718096;font-size:0.8rem;">(ID:{asset.id})</small></div>
+                {#if userRoles.includes('READ_WRITE')}
+                  <button class="delete-btn" on:click={() => deleteAsset(asset.id)}>X</button>
+                {/if}
+              </div>
+              <div class="asset-value">Categoría: {asset.Category?.name || 'Desconocida'}</div>
+              <div class="asset-value" style="margin-top:-0.5rem">Base: {asset.base_value.toLocaleString()} €</div>
               
               {#if asset.AssetHazardExposure?.length > 0}
                 <div class="asset-hazards">
@@ -111,15 +172,53 @@
     </section>
 
   </main>
+
+  <!-- MODAL FORMULARIO CSS PURO -->
+  {#if showAddForm}
+    <div class="modal-backdrop">
+      <div class="modal-content">
+        <h3>Nuevo Activo</h3>
+        {#if formError}<p class="error-state">{formError}</p>{/if}
+        
+        <label>Nombre identificativo:
+          <input type="text" bind:value={newName} placeholder="Ej: Nave Logística 1" />
+        </label>
+        <label>Latitud:
+          <input type="number" step="0.0001" bind:value={newLat} />
+        </label>
+        <label>Longitud:
+          <input type="number" step="0.0001" bind:value={newLng} />
+        </label>
+        <label>Categoría:
+          <select bind:value={newCat}>
+            <option value={1}>Industrial</option>
+            <option value={2}>Residencial</option>
+            <option value={3}>Agrícola</option>
+            <option value={4}>Infraestructura Crítica</option>
+          </select>
+        </label>
+        <label>Valor Base (€):
+          <input type="number" bind:value={newValue} />
+        </label>
+
+        <div class="modal-actions">
+          <button class="cancel-btn" on:click={() => showAddForm = false}>Cancelar</button>
+          <button class="save-btn" on:click={createAsset}>Guardar</button>
+        </div>
+      </div>
+    </div>
+  {/if}
+
 </div>
 
 <style>
   .dashboard-container {
     display: flex;
     flex-direction: column;
-    height: 100vh; /* Fijo para que el mapa ocupe 100% y no haga scroll la página */
-    width: 100%;
+    height: 100vh;
+    width: 100vw;
     background-color: var(--bg-color);
+    overflow: hidden;
   }
 
   header {
@@ -153,12 +252,14 @@
     color: #718096;
   }
 
+  button { cursor: pointer; }
+
   .logout-btn {
     padding: 0.4rem 1rem;
     background-color: transparent;
     color: var(--accent);
     border: 1px solid var(--accent);
-    width: auto;
+    border-radius: 4px;
   }
 
   .logout-btn:hover {
@@ -169,10 +270,9 @@
   .dashboard-content {
     display: flex;
     flex: 1;
-    overflow: hidden; /* Evita que el contenedor crezca más del 100vh */
+    overflow: hidden;
   }
 
-  /* WIDGET LATERAL */
   .assets-widget {
     width: 380px;
     background-color: var(--card-bg);
@@ -201,16 +301,25 @@
     border-radius: 8px;
     display: flex;
     flex-direction: column;
+    margin-bottom: 1rem;
   }
   .exposure-badge span {
     font-size: 0.8rem;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    opacity: 0.9;
   }
   .exposure-badge strong {
     font-size: 1.5rem;
     margin-top: 0.25rem;
+  }
+
+  .add-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
   }
 
   .assets-list {
@@ -234,11 +343,24 @@
     box-shadow: 0 4px 6px rgba(0,0,0,0.05);
   }
 
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.25rem;
+  }
+
   .asset-category {
     font-weight: 600;
     font-size: 1.1rem;
     color: #2d3748;
-    margin-bottom: 0.25rem;
+  }
+
+  .delete-btn {
+    background: transparent;
+    color: #e53e3e;
+    border: none;
+    font-weight: bold;
   }
 
   .asset-value {
@@ -253,7 +375,6 @@
     gap: 0.25rem;
     margin-bottom: 0.5rem;
   }
-
   .hazard-tag {
     font-size: 0.75rem;
     background: #fed7d7;
@@ -262,13 +383,11 @@
     border-radius: 4px;
     display: inline-block;
   }
-
   .asset-conditions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
   }
-
   .condition-tag {
     font-size: 0.75rem;
     background: #e2e8f0;
@@ -283,13 +402,62 @@
     color: #718096;
     font-size: 0.95rem;
   }
-  .error-state { color: #e53e3e; }
 
-  /* MAPA */
   .map-section {
     flex: 1;
-    background-color: #e2e8f0; /* fallback color */
+    background-color: #e2e8f0;
     position: relative;
     padding: 1rem;
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+  .modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    width: 300px;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+  }
+  .modal-content label {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+  }
+  .modal-content input, .modal-content select {
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .cancel-btn {
+    background: #e2e8f0;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+  }
+  .save-btn {
+    background: #48bb78;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
   }
 </style>

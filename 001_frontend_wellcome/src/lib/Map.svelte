@@ -37,8 +37,9 @@
       // Formatear el popup
       let popupHtml = `
         <div style="font-family: inherit;">
-          <h3 style="margin: 0 0 5px; color: #1a202c;">${asset.Category?.name || 'Activo'}</h3>
-          <p style="margin: 0; color: #4a5568;">Valor Base: ${asset.base_value.toLocaleString()}€</p>
+          <h3 style="margin: 0 0 5px; color: #1a202c;">${asset.name}</h3>
+          <p style="margin: 0; color: #4a5568; font-size: 0.85rem; font-weight: 600;">${asset.Category?.name || 'Activo'}</p>
+          <p style="margin: 2px 0 0; color: #4a5568;">Valor Base: ${asset.base_value.toLocaleString()}€</p>
         </div>
       `;
 
