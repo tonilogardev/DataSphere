@@ -146,7 +146,7 @@
               {#if asset.AssetHazardExposure?.length > 0}
                 <div class="asset-hazards">
                   {#each asset.AssetHazardExposure as exp}
-                    <span class="hazard-tag">⚠️ {exp.Hazard.name} ({exp.exposure_value.toLocaleString()}€)</span>
+                    <span class="hazard-tag">{exp.Hazard.name} ({exp.exposure_value.toLocaleString()}€)</span>
                   {/each}
                 </div>
               {/if}
