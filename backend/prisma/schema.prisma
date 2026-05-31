@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique @db.VarChar(50)
+  UserRoles UserRole[]
+
+  @@map("roles")
+}
+
+model User {
+  id            String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  email         String     @unique @db.VarChar(255)
+  password_hash String     @db.VarChar(255)
+  created_at    DateTime?  @default(now()) @db.Timestamptz(6)
+  UserRoles     UserRole[]
+
+  @@map("users")
+}
+
+model UserRole {
+  user_id String @db.Uuid
+  role_id Int
+  Role    Role   @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  User    User   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, role_id])
+  @@map("userroles")
+}
+
+model Category {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique @db.VarChar(100)
+  Assets Asset[]
+
+  @@map("categories")
+}
+
+model Hazard {
+  id                  Int                   @id @default(autoincrement())
+  name                String                @unique @db.VarChar(100)
+  AssetHazardExposure AssetHazardExposure[]
+
+  @@map("hazards")
+}
+
+model Asset {
+  id                  String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  title               String                @db.VarChar(255)
+  latitude            Decimal               @db.Decimal(8, 6)
+  longitude           Decimal               @db.Decimal(9, 6)
+  base_value          Decimal               @db.Decimal(18, 2)
+  category_id         Int?
+  created_at          DateTime?             @default(now()) @db.Timestamptz(6)
+  Category            Category?             @relation(fields: [category_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  AssetHazardExposure AssetHazardExposure[]
+
+  @@map("assets")
+}
+
+model AssetHazardExposure {
+  asset_id       String  @db.Uuid
+  hazard_id      Int
+  exposure_value Decimal @db.Decimal(18, 2)
+  Asset          Asset   @relation(fields: [asset_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Hazard         Hazard  @relation(fields: [hazard_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([asset_id, hazard_id])
+  @@map("assethazardexposure")
+}
