@@ -11,11 +11,11 @@ router.use(authenticateJWT);
 // Endpoint agregado (debe ir antes que /:id para no confundir rutas)
 router.get('/total-exposure', assetController.getTotalExposure);
 
-// CRUD básico
+// CRUD básico (Permisos Restaurados a Alta Seguridad)
 router.get('/', assetController.getAll);
-router.post('/', requireRole('READ_WRITE'), assetController.create);
+router.post('/', requireRole('RiskAnalyst'), assetController.create);
 router.get('/:id', assetController.getById);
-router.put('/:id', requireRole('READ_WRITE'), assetController.update);
-router.delete('/:id', requireRole('READ_WRITE'), assetController.delete);
+router.put('/:id', requireRole('RiskAnalyst'), assetController.update);
+router.delete('/:id', requireRole('RiskAnalyst'), assetController.delete);
 
 export default router;

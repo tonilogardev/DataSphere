@@ -72,7 +72,7 @@ model Asset {
   latitude            Float
   longitude           Float
   category_id         Int
-  base_value          Float
+  base_value          Decimal               @db.Decimal(15, 2)
   created_at          DateTime?             @default(now())
   Category            Category              @relation(fields: [category_id], references: [id])
   AssetHazardExposure AssetHazardExposure[]
@@ -85,10 +85,11 @@ model AssetHazardExposure {
   id             Int     @id @default(autoincrement())
   asset_id       Int
   hazard_id      Int
-  exposure_value Float
+  exposure_value Decimal @db.Decimal(15, 2)
   Asset          Asset   @relation(fields: [asset_id], references: [id], onDelete: Cascade)
   Hazard         Hazard  @relation(fields: [hazard_id], references: [id], onDelete: Cascade)
 
+  @@unique([asset_id, hazard_id])
   @@map("assethazardexposure")
 }
 

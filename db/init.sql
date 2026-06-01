@@ -37,7 +37,7 @@ INSERT INTO UserRoles (user_id, role_id) VALUES
 
 -- 2. Dominio (Activos y Riesgos)
 
--- Tipos de activos
+-- Activos
 CREATE TABLE Categories (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) UNIQUE NOT NULL
@@ -49,7 +49,7 @@ CREATE TABLE Hazards (
     name VARCHAR(100) UNIQUE NOT NULL
 );
 
--- Factores o condiciones adicionales (opcional)
+-- Factores 
 CREATE TABLE Conditions (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) UNIQUE NOT NULL
@@ -62,7 +62,7 @@ CREATE TABLE Assets (
     latitude DOUBLE PRECISION NOT NULL,
     longitude DOUBLE PRECISION NOT NULL,
     category_id INTEGER REFERENCES Categories(id) ON DELETE RESTRICT,
-    base_value DOUBLE PRECISION NOT NULL, -- Valor económico base
+    base_value DECIMAL(15,2) NOT NULL, -- Valor económico base
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -72,7 +72,7 @@ CREATE TABLE AssetHazardExposure (
     id SERIAL PRIMARY KEY,
     asset_id INTEGER REFERENCES Assets(id) ON DELETE CASCADE,
     hazard_id INTEGER REFERENCES Hazards(id) ON DELETE CASCADE,
-    exposure_value DOUBLE PRECISION NOT NULL, -- Dinero en riesgo por este peligro
+    exposure_value DECIMAL(15,2) NOT NULL, -- Dinero en riesgo por este peligro
     UNIQUE(asset_id, hazard_id)
 );
 

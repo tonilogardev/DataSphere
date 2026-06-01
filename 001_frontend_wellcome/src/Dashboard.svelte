@@ -168,7 +168,7 @@
                 {/if}
               </div>
               <div class="asset-value">Categoría: {asset.Category?.name || 'Desconocida'}</div>
-              <div class="asset-value" style="margin-top:-0.5rem">Base: {asset.base_value.toLocaleString()} €</div>
+              <div class="asset-value" style="margin-top:-0.5rem">Base: {Number(asset.base_value || 0).toLocaleString()} €</div>
               
               {#if asset.AssetHazardExposure?.length > 0}
                 <div class="asset-hazards">
