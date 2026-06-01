@@ -6,6 +6,7 @@
 
   export let assets: any[] = [];
   export let isSelectingLocation = false;
+  export let focusLocation: { lat: number, lng: number } | null = null;
   
   let mapContainer: HTMLDivElement;
   let map: maplibregl.Map;
@@ -42,6 +43,11 @@
   // Reaccionar cuando cambian los assets
   $: if (mapLoaded && assets) {
     renderMarkers();
+  }
+
+  // Reaccionar cuando se hace click en una tarjeta de activo
+  $: if (mapLoaded && map && focusLocation) {
+    map.flyTo({ center: [focusLocation.lng, focusLocation.lat], zoom: 16, essential: true });
   }
 
   function renderMarkers() {

@@ -22,6 +22,7 @@
   let newExposureValue = 0;
   let newConditionId = 0;
   let formError = '';
+  let focusLocation: { lat: number, lng: number } | null = null;
 
   onMount(async () => {
     await fetchAssets();
@@ -109,6 +110,10 @@
     isSelectingLocation = false;
     showAddForm = true;
   }
+
+  function handleAssetClick(asset: any) {
+    focusLocation = { lat: parseFloat(asset.latitude), lng: parseFloat(asset.longitude) };
+  }
 </script>
 
 <div class="dashboard-container">
@@ -153,11 +158,13 @@
           <div class="empty-state">No hay activos registrados.</div>
         {:else}
           {#each assets as asset}
-            <div class="asset-card">
+            <!-- svelte-ignore a11y-click-events-have-key-events -->
+            <!-- svelte-ignore a11y-no-static-element-interactions -->
+            <div class="asset-card" style="cursor: pointer;" on:click={() => handleAssetClick(asset)}>
               <div class="card-header">
                 <div class="asset-category">{asset.name} <small style="color:#718096;font-size:0.8rem;">(ID:{asset.id})</small></div>
                 {#if userRoles.includes('READ_WRITE')}
-                  <button class="delete-btn" on:click={() => deleteAsset(asset.id)}>X</button>
+                  <button class="delete-btn" on:click|stopPropagation={() => deleteAsset(asset.id)}>X</button>
                 {/if}
               </div>
               <div class="asset-value">Categoría: {asset.Category?.name || 'Desconocida'}</div>
@@ -192,7 +199,7 @@
         </div>
       {/if}
       {#if !loading && !error}
-        <MapComponent {assets} {isSelectingLocation} on:locationSelected={handleLocationSelected} />
+        <MapComponent {assets} {isSelectingLocation} {focusLocation} on:locationSelected={handleLocationSelected} />
       {/if}
     </section>
 

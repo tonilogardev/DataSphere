@@ -84,27 +84,53 @@ CREATE TABLE AssetConditions (
 );
 
 -- 3. Inserción de Datos de Prueba (Dummy Data)
-INSERT INTO Categories (name) VALUES ('Industrial'), ('Residencial'), ('Agrícola'), ('Infraestructura Crítica');
+INSERT INTO Categories (name) VALUES ('Patrimonio Histórico'), ('Instalación Deportiva'), ('Infraestructura Crítica');
 INSERT INTO Hazards (name) VALUES ('Tornado'), ('Terremoto'), ('Inundación'), ('Huracán'), ('Incendio Forestal');
 INSERT INTO Conditions (name) VALUES ('Cerca de la costa'), ('Zona Sísmica Activa'), ('Estructura Antigua'), ('Sismorresistente');
 
--- Insertar Activos base (Fábrica, Piso, Granja)
+-- Insertar Activos base
 INSERT INTO Assets (id, name, latitude, longitude, category_id, base_value) VALUES
-(1, 'Fábrica BCN', 41.3851, 2.1734, (SELECT id FROM Categories WHERE name = 'Industrial'), 5000000.0), -- BCN
-(2, 'Piso Centro MAD', 40.4168, -3.7038, (SELECT id FROM Categories WHERE name = 'Residencial'), 350000.0), -- MAD
-(3, 'Granja de Naranjos VLC', 39.4699, -0.3763, (SELECT id FROM Categories WHERE name = 'Agrícola'), 1200000.0); -- VLC
+-- Barcelona
+(1, 'Sagrada Familia', 41.4036, 2.1744, (SELECT id FROM Categories WHERE name = 'Patrimonio Histórico'), 500000000.0),
+(2, 'Spotify Camp Nou', 41.3809, 2.1228, (SELECT id FROM Categories WHERE name = 'Instalación Deportiva'), 800000000.0),
+-- Madrid
+(3, 'Santiago Bernabéu', 40.4530, -3.6883, (SELECT id FROM Categories WHERE name = 'Instalación Deportiva'), 900000000.0),
+(4, 'Museo del Prado', 40.4138, -3.6921, (SELECT id FROM Categories WHERE name = 'Patrimonio Histórico'), 450000000.0),
+-- Bilbao
+(5, 'Museo Guggenheim', 43.2687, -2.9340, (SELECT id FROM Categories WHERE name = 'Patrimonio Histórico'), 150000000.0),
+(6, 'Campo San Mamés', 43.2642, -2.9493, (SELECT id FROM Categories WHERE name = 'Instalación Deportiva'), 210000000.0),
+-- Galicia
+(7, 'Catedral de Santiago de Compostela', 42.8806, -8.5446, (SELECT id FROM Categories WHERE name = 'Patrimonio Histórico'), 300000000.0),
+(8, 'Estadio de Balaídos', 42.2123, -8.7401, (SELECT id FROM Categories WHERE name = 'Instalación Deportiva'), 40000000.0),
+-- Andalucia
+(9, 'La Alhambra', 37.1760, -3.5881, (SELECT id FROM Categories WHERE name = 'Patrimonio Histórico'), 600000000.0),
+(10, 'Estadio Benito Villamarín', 37.3565, -5.9818, (SELECT id FROM Categories WHERE name = 'Instalación Deportiva'), 120000000.0);
 
 -- Reset sequence for assets
 SELECT setval('assets_id_seq', (SELECT MAX(id) FROM Assets));
 
--- Vincular Activos con Peligros (Inundación en BCN, Terremoto en MAD, Incendio en VLC)
+-- Vincular Activos con Peligros (Todos los activos tienen un riesgo asignado)
 INSERT INTO AssetHazardExposure (asset_id, hazard_id, exposure_value) VALUES
-(1, (SELECT id FROM Hazards WHERE name = 'Inundación'), 2000000.0),
-(2, (SELECT id FROM Hazards WHERE name = 'Terremoto'), 50000.0),
-(3, (SELECT id FROM Hazards WHERE name = 'Incendio Forestal'), 800000.0);
+(1, (SELECT id FROM Hazards WHERE name = 'Terremoto'), 50000000.0),
+(2, (SELECT id FROM Hazards WHERE name = 'Tornado'), 80000000.0),
+(3, (SELECT id FROM Hazards WHERE name = 'Inundación'), 100000000.0),
+(4, (SELECT id FROM Hazards WHERE name = 'Incendio Forestal'), 45000000.0),
+(5, (SELECT id FROM Hazards WHERE name = 'Inundación'), 15000000.0),
+(6, (SELECT id FROM Hazards WHERE name = 'Huracán'), 21000000.0),
+(7, (SELECT id FROM Hazards WHERE name = 'Huracán'), 30000000.0),
+(8, (SELECT id FROM Hazards WHERE name = 'Inundación'), 10000000.0),
+(9, (SELECT id FROM Hazards WHERE name = 'Terremoto'), 120000000.0),
+(10, (SELECT id FROM Hazards WHERE name = 'Tornado'), 12000000.0);
 
--- Vincular Activos con sus Condiciones
+-- Vincular Activos con sus Condiciones (Todos los activos tienen una condición)
 INSERT INTO AssetConditions (asset_id, condition_id) VALUES
-(1, (SELECT id FROM Conditions WHERE name = 'Cerca de la costa')),
-(2, (SELECT id FROM Conditions WHERE name = 'Estructura Antigua')),
-(3, (SELECT id FROM Conditions WHERE name = 'Zona Sísmica Activa'));
+(1, (SELECT id FROM Conditions WHERE name = 'Estructura Antigua')),
+(2, (SELECT id FROM Conditions WHERE name = 'Cerca de la costa')),
+(3, (SELECT id FROM Conditions WHERE name = 'Sismorresistente')),
+(4, (SELECT id FROM Conditions WHERE name = 'Estructura Antigua')),
+(5, (SELECT id FROM Conditions WHERE name = 'Cerca de la costa')),
+(6, (SELECT id FROM Conditions WHERE name = 'Sismorresistente')),
+(7, (SELECT id FROM Conditions WHERE name = 'Estructura Antigua')),
+(8, (SELECT id FROM Conditions WHERE name = 'Cerca de la costa')),
+(9, (SELECT id FROM Conditions WHERE name = 'Zona Sísmica Activa')),
+(10, (SELECT id FROM Conditions WHERE name = 'Sismorresistente'));
