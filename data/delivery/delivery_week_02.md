@@ -1,3 +1,22 @@
+Para la realización de la actividad he construido una herramienta con docker compose 4 contenedores:
+
+1- Base de datos postgresql  
+2- Backend en nodejs + typescript  
+3- Frontend en vite + svelte + ts + maplibre  
+4- Pgadmin4 para visualizar y testearar la base de datos  
+
+La herramienta esta alojada en:
+https://dev-web.tonilogar.com/#login
+
+La herramienta tiene dos roles de ususario.  
+Solo tiene permisos de lectura.    
+  usuario: user_read       contraseña: 321 
+
+Tiene permisos para crear y borrar activos.  
+  usuario: user_write      contraseña: 123  
+
+![DataSphere web](./img/DATASphere_web.png)
+
 # TAREA 1 — Modelado SQL
 
 **Enunciado:**
@@ -38,10 +57,10 @@ Registros de 10 activos reales de España con valores económicos y vulnerabilid
 - **`DECIMAL(15,2)` para Valores Económicos:** Para las columnas `base_value` y `exposure_value` (el dinero en riesgo), **nunca** se debe usar Float. Los procesadores aproximan los Floats, lo que puede causar errores en cálculos financieros. Se ha usado un numérico exacto de 15 dígitos y 2 decimales para asegurar una contabilidad estricta sin pérdidas de céntimos en agregaciones.
 
 ### B. Tablas de Relación (Muchos a Muchos)
-Se ha implementado la tabla puente **`AssetHazardExposure`** porque un activo puede estar expuesto a múltiples peligros a la vez, y un mismo peligro puede afectar a muchos activos. Además, esta tabla incluye el campo **`exposure_value`**, permitiendo que un edificio de 100M€ tenga un riesgo de 20M€ por inundación y 50M€ por terremoto (la exposición cambia según el riesgo).
+Se ha implementado la tabla puente **`AssetHazardExposure`** porque un activo puede estar expuesto a múltiples peligros a la vez, y un mismo peligro puede afectar a muchos activos.
 
 ### C. Claves e Índices (`Constraints`)
-1. **Restricción Única (`UNIQUE`)**: En la tabla `AssetHazardExposure` hemos añadido una restricción explícita `UNIQUE(asset_id, hazard_id)`. Esto garantiza a nivel estructural que sea informáticamente imposible asignar dos veces el mismo peligro natural al mismo activo, evitando que la suma de métricas se duplique por un error de inserción.
+1. **Restricción Única (`UNIQUE`)**: En la tabla `AssetHazardExposure` hemos añadido una restricción explícita `UNIQUE(asset_id, hazard_id)`. Esto garantiza que sea imposible asignar dos veces el mismo peligro natural al mismo activo.
 2. **Claves Foráneas (Foreign Keys) con Cascadas**: Se ha aplicado `ON DELETE CASCADE` en las relaciones. Si en el futuro un administrador decide borrar un activo, automáticamente se borrarán también todos sus registros de exposición de riesgo huérfanos, manteniendo la base de datos limpia.
 
 ---
@@ -71,16 +90,13 @@ Para abstraer el acceso a datos y asegurar consistencia transaccional, se ha imp
 
 ## 3. Pruebas Unitarias (Jest)
 Se han desarrollado pruebas unitarias automatizadas (utilizando el entorno Jest con mocks) para validar de manera aislada la lógica del repositorio:
-1. Prueba de que la consulta de agregación matemática (`getTotalExposure`) calcula correctamente la exposición acumulada usando el agregador de Prisma.
-2. Prueba de la búsqueda estructurada de activos por ID único (`findById`).
+
 
 ![Test Automatizados](./img/test_001.png)
 
 ## 4. Pruebas de funcionamiento en Vivo (Postman)
 
-**"Este CRUD permite gestionar activos y calcular métricas básicas de exposición en DataSphere."** 
-
-Se demuestra su correcto funcionamiento en un entorno vivo mediante la creación de un nuevo activo (POST) y la consulta analítica de la métrica agregada (GET):
+Se demuestra su correcto funcionamiento en un entorno vivo mediante la creación de un nuevo activo (POST) y la consulta de activos (GET):
 
 ### A. Operación CRUD: Creación de un activo (POST)
 Petición a `/api/assets` devolviendo una respuesta HTTP `201 Created` tras insertar correctamente un activo (ficticio) superando las validaciones del backend.
@@ -120,12 +136,12 @@ router.delete('/:id', requireRole('RiskAnalyst'), assetController.delete);
 
 A continuación se demuestra el funcionamiento real de esta capa de seguridad en la API mediante dos peticiones consecutivas al endpoint protegido `POST /api/assets`.
 
-### A. Petición Denegada (403 Forbidden) ❌
+### A. Petición Denegada (403 Forbidden)  
 Se intenta insertar un activo utilizando un token JWT estructuralmente válido, pero que pertenece a un usuario que **no tiene** el rol de `RiskAnalyst` (un usuario estándar). La API bloquea la transacción instantáneamente por seguridad y devuelve el error de permisos insuficientes.
 
 ![Petición Denegada](./img/tarea_03_postman_01.png)
 
-### B. Petición Permitida (201 Created) ✅
+### B. Petición Permitida (201 Created)  
 Tras iniciar sesión con un usuario que **sí posee** el rol de `RiskAnalyst`, el sistema expide un nuevo JWT con los "claims" autorizados. Al inyectar este nuevo token en las cabeceras (*Bearer Token*), el middleware aprueba la validación y permite la ejecución del controlador. El activo se registra exitosamente.
 
 ![Petición Permitida](./img/tarea_03_postman_02.png)
@@ -190,28 +206,7 @@ Este flujo de trabajo se basa en un modelo de ramas tipo *GitFlow* simplificado,
 
 ---
 
-> **“Esta estrategia Git permite a varios equipos trabajar en paralelo y realizar despliegues mensuales de forma controlada.”**
 
----
 
-## ANEXO: Guía de Uso y Roles de Seguridad de la API (Para la Evaluación)
 
-Esta API (DataSphere) está diseñada como un backend profesional para gestionar el riesgo de infraestructuras físicas frente a peligros naturales (terremotos, inundaciones, etc.). Cuenta con un sistema de autorización enrutado mediante JSON Web Tokens (JWT) que filtra las acciones según el nivel de privilegios del usuario autenticado:
 
-- **Rol de Lectura (`user_read` / `READ_ONLY`):** 
-  Representa a los usuarios estándar que necesitan consultar información y generar reportes. Tienen acceso permitido a todos los métodos HTTP **`GET`** de la API. Pueden listar activos, buscar activos específicos por ID y solicitar consultas matemáticas agregadas (como el cálculo total del valor expuesto al riesgo en tiempo real).
-  
-- **Rol de Escritura / Analista de Riesgo (`user_write` / `RiskAnalyst`):** 
-  Representa a los administradores y analistas de datos. Son los únicos usuarios autorizados por el sistema para utilizar endpoints que alteren el estado de la base de datos relacional: **`POST`** (crear), **`PUT`** (actualizar) y **`DELETE`** (borrar). Si un usuario intenta inyectar un nuevo activo de riesgo sin este rol explícito en su token, el middleware interceptará la petición devolviendo instantáneamente un error de seguridad `403 Forbidden`.
-
-### Comportamiento en la Herramienta Web (Frontend)
-
-Para facilitar la evaluación del proyecto, hemos preparado dos usuarios de prueba que demuestran este control de acceso directamente en la interfaz gráfica de usuario (`http://localhost:5173/#login`):
-
-1. **Iniciando sesión como `user_read` (Contraseña: `321`):** 
-   El dashboard se adapta al modo "Solo Lectura". El profesor podrá navegar por la aplicación, visualizar el inventario de activos, consultar métricas y cruzar datos de exposición de riesgos sin alterar la base de datos.
-   
-2. **Iniciando sesión como `user_write` (Contraseña: `123`):** 
-   Se desbloquea el modo "Administrador". Además de visualizar datos, la interfaz web habilita las opciones y botones necesarios para **Añadir** y **Borrar** activos del sistema. Las acciones realizadas aquí se envían de forma segura a nuestra API utilizando el Token JWT validado con el rol `RiskAnalyst`.
-
-*Nota de uso funcional:* Para interactuar de forma completa con los flujos de creación o borrado, realice primero una petición `POST` al endpoint `/api/auth/login` con credenciales de administrador, obtenga el *Bearer Token* resultante y configúrelo como cabecera de autorización en sus peticiones subsecuentes.
