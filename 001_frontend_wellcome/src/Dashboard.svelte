@@ -12,11 +12,15 @@
 
   // Estados del Formulario Modal
   let showAddForm = false;
+  let isSelectingLocation = false;
   let newName = '';
   let newLat = 40.4168;
   let newLng = -3.7038;
   let newCat = 1;
   let newValue = 0;
+  let newHazardId = 0;
+  let newExposureValue = 0;
+  let newConditionId = 0;
   let formError = '';
 
   onMount(async () => {
@@ -63,7 +67,10 @@
           latitude: newLat,
           longitude: newLng,
           category_id: newCat,
-          base_value: newValue
+          base_value: newValue,
+          hazard_id: newHazardId > 0 ? newHazardId : undefined,
+          exposure_value: newHazardId > 0 ? newExposureValue : undefined,
+          condition_id: newConditionId > 0 ? newConditionId : undefined
         })
       });
 
@@ -95,6 +102,13 @@
     localStorage.removeItem('user');
     window.location.hash = '#login';
   }
+
+  function handleLocationSelected(event: CustomEvent) {
+    newLat = event.detail.lat;
+    newLng = event.detail.lng;
+    isSelectingLocation = false;
+    showAddForm = true;
+  }
 </script>
 
 <div class="dashboard-container">
@@ -118,9 +132,15 @@
         </div>
         
         {#if userRoles.includes('READ_WRITE')}
-          <button class="add-btn" on:click={() => showAddForm = true}>
-            + Añadir Activo
-          </button>
+          {#if isSelectingLocation}
+            <button class="add-btn cancel-selection" on:click={() => isSelectingLocation = false}>
+              Cancelar Selección
+            </button>
+          {:else}
+            <button class="add-btn" on:click={() => isSelectingLocation = true}>
+              + Añadir Activo
+            </button>
+          {/if}
         {/if}
       </div>
 
@@ -166,8 +186,13 @@
 
     <!-- MAPA DERECHO -->
     <section class="map-section">
+      {#if isSelectingLocation}
+        <div class="selection-banner">
+          Haz clic en cualquier punto del mapa para ubicar el activo
+        </div>
+      {/if}
       {#if !loading && !error}
-        <MapComponent {assets} />
+        <MapComponent {assets} {isSelectingLocation} on:locationSelected={handleLocationSelected} />
       {/if}
     </section>
 
@@ -183,12 +208,10 @@
         <label>Nombre identificativo:
           <input type="text" bind:value={newName} placeholder="Ej: Nave Logística 1" />
         </label>
-        <label>Latitud:
-          <input type="number" step="0.0001" bind:value={newLat} />
-        </label>
-        <label>Longitud:
-          <input type="number" step="0.0001" bind:value={newLng} />
-        </label>
+        <div class="coord-inputs">
+          <label>Latitud: <input type="number" bind:value={newLat} readonly /></label>
+          <label>Longitud: <input type="number" bind:value={newLng} readonly /></label>
+        </div>
         <label>Categoría:
           <select bind:value={newCat}>
             <option value={1}>Industrial</option>
@@ -199,6 +222,33 @@
         </label>
         <label>Valor Base (€):
           <input type="number" bind:value={newValue} />
+        </label>
+        
+        <div class="divider">Extras (Opcional)</div>
+        <label>Riesgo Asociado:
+          <select bind:value={newHazardId}>
+            <option value={0}>-- Ninguno --</option>
+            <option value={1}>Tornado</option>
+            <option value={2}>Terremoto</option>
+            <option value={3}>Inundación</option>
+            <option value={4}>Huracán</option>
+            <option value={5}>Incendio Forestal</option>
+          </select>
+        </label>
+        {#if newHazardId > 0}
+          <label>Valor Expuesto al Riesgo (€):
+            <input type="number" bind:value={newExposureValue} />
+          </label>
+        {/if}
+
+        <label>Condición o Zona:
+          <select bind:value={newConditionId}>
+            <option value={0}>-- Ninguna --</option>
+            <option value={1}>Cerca de la costa</option>
+            <option value={2}>Zona Sísmica Activa</option>
+            <option value={3}>Estructura Antigua</option>
+            <option value={4}>Sismorresistente</option>
+          </select>
         </label>
 
         <div class="modal-actions">
@@ -321,6 +371,9 @@
     border-radius: 4px;
     font-weight: 600;
   }
+  .cancel-selection {
+    background: #e53e3e;
+  }
 
   .assets-list {
     flex: 1;
@@ -408,6 +461,22 @@
     background-color: #e2e8f0;
     position: relative;
     padding: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .selection-banner {
+    position: absolute;
+    top: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(43, 108, 176, 0.95);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 20px;
+    font-weight: bold;
+    z-index: 20;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    pointer-events: none;
   }
 
   /* MODAL */
@@ -440,6 +509,22 @@
     border: 1px solid var(--border);
     border-radius: 4px;
     box-sizing: border-box;
+  }
+  .coord-inputs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .coord-inputs label { margin-bottom: 0; }
+  .coord-inputs input { background-color: #f7fafc; color: #718096; }
+  .divider {
+    font-size: 0.8rem;
+    color: #a0aec0;
+    text-transform: uppercase;
+    font-weight: bold;
+    margin: 1.5rem 0 0.5rem 0;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.25rem;
   }
   .modal-actions {
     display: flex;

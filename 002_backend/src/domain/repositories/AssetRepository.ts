@@ -32,9 +32,21 @@ export class AssetRepository {
     });
   }
 
-  async create(data: { name: string; latitude: number; longitude: number; category_id: number; base_value: number }) {
+  async create(
+    data: { name: string; latitude: number; longitude: number; category_id: number; base_value: number },
+    hazard?: { id: number; value: number },
+    condition_id?: number
+  ) {
     return prisma.asset.create({
-      data,
+      data: {
+        ...data,
+        AssetHazardExposure: hazard ? {
+          create: [{ hazard_id: hazard.id, exposure_value: hazard.value }]
+        } : undefined,
+        AssetConditions: condition_id ? {
+          create: [{ condition_id }]
+        } : undefined
+      },
     });
   }
 

@@ -8,7 +8,7 @@ echo -e "          PLATAFORMA DATASPHERE           "
 echo -e "==========================================\n"
 
 echo "[1/4] Apagando contenedores activos y borrando volúmenes temporales..."
-docker compose down -v --remove-orphans
+docker compose down --remove-orphans
 
 echo "[2/4] Limpiando imágenes antiguas, redes y caché inútil de Docker..."
 docker system prune -f

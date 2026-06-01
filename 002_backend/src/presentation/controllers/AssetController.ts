@@ -27,8 +27,16 @@ export class AssetController {
 
   create = async (req: Request, res: Response) => {
     try {
-      const { name, latitude, longitude, category_id, base_value } = req.body;
-      const newAsset = await this.assetRepository.create({ name, latitude, longitude, category_id, base_value });
+      const { name, latitude, longitude, category_id, base_value, hazard_id, exposure_value, condition_id } = req.body;
+      
+      const hazard = hazard_id && exposure_value ? { id: parseInt(hazard_id), value: parseFloat(exposure_value) } : undefined;
+      const condition = condition_id ? parseInt(condition_id) : undefined;
+
+      const newAsset = await this.assetRepository.create(
+        { name, latitude, longitude, category_id, base_value },
+        hazard,
+        condition
+      );
       res.status(201).json(newAsset);
     } catch (error: any) {
       res.status(400).json({ error: error.message });
